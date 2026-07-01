@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>FitConnect - Fitness Platform</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Arial; background: #f0f4f8; padding: 20px; }
+.container { max-width: 1200px; margin: 0 auto; }
+.header { background: #1a202c; color: white; padding: 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.header h1 span { color: #48bb78; }
+.nav a { color: white; margin: 0 10px; cursor: pointer; text-decoration: none; padding: 5px 10px; }
+.nav a:hover { background: #2d3748; border-radius: 5px; }
+.card { background: white; padding: 20px; border-radius: 10px; margin: 20px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+.form-group { margin: 15px 0; }
+.form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 5px; }
+.btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+.btn-primary { background: #48bb78; color: white; }
+.btn-primary:hover { background: #38a169; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.event-card { background: white; padding: 20px; border-radius: 10px; border-left: 4px solid #48bb78; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.event-card h3 { margin-bottom: 10px; }
+.event-card .info { color: #718096; margin: 5px 0; }
+.tag { display: inline-block; background: #48bb78; color: white; padding: 2px 12px; border-radius: 20px; font-size: 12px; }
+.section { display: none; }
+.section.active { display: block; }
+.auth-section { max-width: 400px; margin: 40px auto; }
+.hidden { display: none; }
+.alert { padding: 15px; border-radius: 5px; margin: 10px 0; display: none; }
+.alert-success { background: #c6f6d5; color: #276749; display: block; }
+.alert-error { background: #fed7d7; color: #9b2c2c; display: block; }
+.text-center { text-align: center; }
+.mt-10 { margin-top: 10px; }
+.btn-block { width: 100%; }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>FitConnect <span>Wellness</span></h1>
+<div class="nav">
+<a onclick="showSection('events')">Events</a>
+<a onclick="showSection('dashboard')">Dashboard</a>
+<a onclick="showSection('create')" style="background:#48bb78;color:white;border-radius:5px;">+ Create</a>
+<span id="userDisplay" style="color:#e2e8f0;"></span>
+<a onclick="logout()" id="logoutBtn" class="hidden" style="background:#fc8181;padding:5px 15px;border-radius:5px;">Logout</a>
+<a onclick="showSection('login')" id="loginBtn">Login</a>
+<a onclick="showSection('register')" id="registerBtn">Register</a>
+</div>
+</div>
+<div id="message" class="alert"></div>
+
+<div id="loginSection" class="section auth-section">
+<div class="card">
+<h2>Welcome Back</h2>
+<form onsubmit="login(event)">
+<div class="form-group">
+<label>Email</label>
+<input type="email" id="loginEmail" required>
+</div>
+<div class="form-group">
+<label>Password</label>
+<input type="password" id="loginPassword" required>
+</div>
+<button type="submit" class="btn btn-primary btn-block">Login</button>
+<p class="text-center mt-10">Don't have an account? <a onclick="showSection('register')" style="color:#48bb78;cursor:pointer;">Register</a></p>
+</form>
+</div>
+</div>
+
+<div id="registerSection" class="section auth-section">
+<div class="card">
+<h2>Create Account</h2>
+<form onsubmit="register(event)">
+<div class="form-group">
+<label>Username</label>
+<input type="text" id="regUsername" required>
+</div>
+<div class="form-group">
+<label>Full Name</label>
+<input type="text" id="regFullName" required>
+</div>
+<div class="form-group">
+<label>Email</label>
+<input type="email" id="regEmail" required>
+</div>
+<div class="form-group">
+<label>Password</label>
+<input type="password" id="regPassword" required minlength="6">
+</div>
+<button type="submit" class="btn btn-primary btn-block">Register</button>
+<p class="text-center mt-10">Already have an account? <a onclick="showSection('login')" style="color:#48bb78;cursor:pointer;">Login</a></p>
+</form>
+</div>
+</div>
+
+<div id="eventsSection" class="section">
+<h2>Upcoming Events</h2>
+<div id="eventsList" class="grid"></div>
+</div>
+
+<div id="dashboardSection" class="section">
+<h2>My Dashboard</h2>
+<div id="dashboardContent"></div>
+</div>
+
+<div id="createSection" class="section">
+<div class="card">
+<h2>Create Event</h2>
+<form onsubmit="createEvent(event)">
+<div class="form-group">
+<label>Title</label>
+<input type="text" id="eventTitle" required>
+</div>
+<div class="form-group">
+<label>Description</label>
+<textarea id="eventDesc" rows="3" required></textarea>
+</div>
+<div class="form-group">
+<label>Type</label>
+<select id="eventType">
+<option value="yoga">Yoga</option>
+<option value="running">Running</option>
+<option value="fitness">Fitness</option>
+<option value="other">Other</option>
+</select>
+</div>
+<div class="form-group">
+<label>Date</label>
+<input type="datetime-local" id="eventDate" required>
+</div>
+<div class="form-group">
+<label>Location</label>
+<input type="text" id="eventLocation" required>
+</div>
+<div class="form-group">
+<label>Capacity</label>
+<input type="number" id="eventCapacity" value="20">
+</div>
+<div class="form-group">
+<label>Price</label>
+<input type="number" id="eventPrice" value="0">
+</div>
+<button type="submit" class="btn btn-primary btn-block">Create Event</button>
+</form>
+</div>
+</div>
+</div>
+
+<script>
+let token = localStorage.getItem('token');
+let currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (token && currentUser) {
+        showSection('events');
+        updateUI();
+        loadEvents();
+    } else {
+        showSection('login');
+    }
+});
+
+function showSection(s) {
+    document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+    document.getElementById(s + 'Section').classList.add('active');
+    if (s === 'events') loadEvents();
+    if (s === 'dashboard') loadDashboard();
+}
+
+function showMessage(msg, type) {
+    const el = document.getElementById('message');
+    el.textContent = msg;
+    el.className = 'alert alert-' + type;
+    setTimeout(() => el.className = 'alert', 5000);
+}
+
+async function register(e) {
+    e.preventDefault();
+    const data = {
+        username: document.getElementById('regUsername').value,
+        fullName: document.getElementById('regFullName').value,
+        email: document.getElementById('regEmail').value,
+        password: document.getElementById('regPassword').value
+    };
+    try {
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (res.ok) {
+            showMessage('Registration successful! Please login.');
+            showSection('login');
+        } else {
+            showMessage(result.error || 'Registration failed', 'error');
+        }
+    } catch (err) {
+        showMessage('Error: ' + err.message, 'error');
+    }
+}
+
+async function login(e) {
+    e.preventDefault();
+    const data = {
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value
+    };
+    try {
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (res.ok) {
+            token = result.token;
+            currentUser = result.user;
+            localStorage.setItem('token', token);
+            localStorage.setItem('user', JSON.stringify(currentUser));
+            updateUI();
+            showSection('events');
+            loadEvents();
+            showMessage('Welcome ' + currentUser.fullName + '!');
+        } else {
+            showMessage(result.error || 'Login failed', 'error');
+        }
+    } catch (err) {
+        showMessage('Error: ' + err.message, 'error');
+    }
+}
+
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    token = null;
+    currentUser = null;
+    updateUI();
+    showSection('login');
+    showMessage('Logged out successfully');
+}
+
+function updateUI() {
+    document.getElementById('userDisplay').textContent = currentUser ? 'Welcome ' + currentUser.fullName : '';
+    document.getElementById('logoutBtn').style.display = currentUser ? 'inline' : 'none';
+    document.getElementById('loginBtn').style.display = currentUser ? 'none' : 'inline';
+    document.getElementById('registerBtn').style.display = currentUser ? 'none' : 'inline';
+}
+
+async function loadEvents() {
+    try {
+        const res = await fetch('/api/events');
+        const data = await res.json();
+        const container = document.getElementById('eventsList');
+        if (!data.events || data.events.length === 0) {
+            container.innerHTML = '<p>No events yet. Be the first to create one!</p>';
+            return;
+        }
+        container.innerHTML = data.events.map(e => `
+            <div class="event-card">
+                <h3>${e.title}</h3>
+                <span class="tag">${e.type}</span>
+                <p class="info">${e.location}</p>
+                <p class="info">${new Date(e.date).toLocaleString()}</p>
+                <p class="info">${e.attendees ? e.attendees.length : 0}/${e.capacity}</p>
+                ${token ? `<button onclick="joinEvent('${e._id}')" class="btn btn-primary">Join</button>` : ''}
+            </div>
+        `).join('');
+    } catch (err) {
+        console.error('Error loading events:', err);
+    }
+}
+
+async function joinEvent(id) {
+    if (!token) {
+        showMessage('Please login first', 'error');
+        return;
+    }
+    try {
+        const res = await fetch('/api/events/' + id + '/join', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (res.ok) {
+            showMessage('Joined successfully! Email sent!');
+            loadEvents();
+        } else {
+            const result = await res.json();
+            showMessage(result.error || 'Failed to join', 'error');
+        }
+    } catch (err) {
+        showMessage('Error: ' + err.message, 'error');
+    }
+}
+
+async function createEvent(e) {
+    e.preventDefault();
+    if (!token) {
+        showMessage('Please login first', 'error');
+        return;
+    }
+    const data = {
+        title: document.getElementById('eventTitle').value,
+        description: document.getElementById('eventDesc').value,
+        type: document.getElementById('eventType').value,
+        date: new Date(document.getElementById('eventDate').value).toISOString(),
+        location: document.getElementById('eventLocation').value,
+        capacity: parseInt(document.getElementById('eventCapacity').value),
+        price: parseFloat(document.getElementById('eventPrice').value)
+    };
+    try {
+        const res = await fetch('/api/events', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(data)
+        });
+        if (res.ok) {
+            showMessage('Event created successfully!');
+            document.querySelector('#createSection form').reset();
+            showSection('events');
+            loadEvents();
+        } else {
+            const result = await res.json();
+            showMessage(result.error || 'Failed to create event', 'error');
+        }
+    } catch (err) {
+        showMessage('Error: ' + err.message, 'error');
+    }
+}
+
+async function loadDashboard() {
+    if (!token) {
+        showMessage('Please login first', 'error');
+        return;
+    }
+    try {
+        const res = await fetch('/api/events/dashboard', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        document.getElementById('dashboardContent').innerHTML = `
+            <div class="card">
+                <h3>Your Stats</h3>
+                <p>Events Attending: ${data.totalAttending || 0}</p>
+                <p>Events Organized: ${data.totalOrganized || 0}</p>
+            </div>
+            <div class="card">
+                <h3>Events You're Attending</h3>
+                ${data.attending && data.attending.length > 0 ? data.attending.map(e => 
+                    `<div style="border-bottom:1px solid #e2e8f0;padding:10px 0;">
+                        <strong>${e.title}</strong> - ${new Date(e.date).toLocaleDateString()}
+                    </div>`
+                ).join('') : '<p>No events attending</p>'}
+            </div>
+            <div class="card">
+                <h3>Events You've Organized</h3>
+                ${data.organized && data.organized.length > 0 ? data.organized.map(e => 
+                    `<div style="border-bottom:1px solid #e2e8f0;padding:10px 0;">
+                        <strong>${e.title}</strong> - ${e.attendees ? e.attendees.length : 0} attendees
+                    </div>`
+                ).join('') : '<p>No events organized</p>'}
+            </div>
+        `;
+    } catch (err) {
+        console.error('Error loading dashboard:', err);
+    }
+}
+</script>
+</body>
+</html>
